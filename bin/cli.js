@@ -1,34 +1,39 @@
 #!/usr/bin/env node
 
 import { program } from 'commander';
-import path from 'path';
-import { fileURLToPath } from 'url';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import run from '../src/run.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const packageJson = JSON.parse(readFileSync(path.join(packageRoot, 'package.json'), 'utf8'));
 
 program
   .name('readme-md-ai')
-  .description('🧠 Generate a professional README.md file using OpenAI or OpenRouter models')
-  .version('3.0.0')
-  .option('-d, --dir <path>', 'Target project directory', '.')
-  .option(
-    '-m, --model <model>',
-    'AI model to use (e.g., gpt-4, gpt-3.5-turbo, mistralai/mixtral-8x7b, meta-llama/llama-3-70b-instruct)',
-    'mistralai/mixtral-8x7b'
-  )
-  .option('-k, --apiKey <key>', 'API key (OpenAI or OpenRouter)')
-  .option('-t, --template <type>', 'Template type (Minimal | Professional | Modern AI-Style)');
+  .description('Generate a project README from local project metadata')
+  .version(packageJson.version)
+  .option('-d, --dir <path>', 'Project directory to analyze', '.')
+  .option('-t, --template <type>', 'Minimal, Professional, or Modern AI-Style')
+  .option('-o, --output <path>', 'Output file path inside the project directory', 'README.md')
+  .option('-f, --force', 'Overwrite the output file without prompting')
+  .option('--provider <provider>', 'AI provider: openai or openrouter', 'openrouter')
+  .option('-m, --model <model>', 'AI model ID (provider-specific)')
+  .showHelpAfterError()
+  .parse();
 
-program.parse();
 const options = program.opts();
 
-const targetDir = path.resolve(process.cwd(), options.dir);
-
-run({
-  dir: targetDir,
-  templateType: options.template || null,
-  apiKey: options.apiKey || null,
-  model: options.model || 'mistralai/mixtral-8x7b-instruct',
-});
+try {
+  await run({
+    dir: path.resolve(process.cwd(), options.dir),
+    templateType: options.template,
+    output: options.output,
+    force: options.force,
+    provider: options.provider.toLowerCase(),
+    model: options.model,
+  });
+} catch (error) {
+  console.error(`Error: ${error.message}`);
+  process.exitCode = 1;
+}

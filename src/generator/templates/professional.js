@@ -1,90 +1,45 @@
 import { generateFileTree } from '../fileTreeGenerator.js';
 import { generateTechBadges } from '../techBadgeGenerator.js';
 
-/**
- * Generates a professional README.md with badges, structure, and more.
- */
+function getInstallCommand(metadata) {
+  if (metadata.projectFiles?.includes('requirements.txt')) return 'python -m pip install -r requirements.txt';
+  if (metadata.projectFiles?.includes('pyproject.toml')) return 'python -m pip install .';
+  if (metadata.projectFiles?.includes('Cargo.toml')) return 'cargo build';
+  if (metadata.projectFiles?.includes('go.mod')) return 'go build ./...';
+  if (metadata.projectFiles?.includes('pom.xml')) return 'mvn install';
+  if (metadata.projectFiles?.includes('composer.json')) return 'composer install';
+  if (metadata.projectFiles?.includes('Gemfile')) return 'bundle install';
+  if (metadata.projectFiles?.includes('package.json')) {
+    return `${metadata.packageManager || 'npm'} install`;
+  }
+  return '';
+}
+
 export function generateProfessionalReadme(metadata, dir) {
   const {
-    name = 'Project Title',
-    description = '_No description provided._',
-    version = '1.0.0',
-    author = 'Anonymous',
-    license = 'MIT',
-    dependencies = {},
-    email = '',
-    github = '',
+    name = 'Project',
+    description = '',
+    version = '',
+    author = '',
+    license = '',
+    languages = [],
+    suggestedCommands = [],
   } = metadata;
-
-  const badges = generateTechBadges(dependencies);
+  const badges = generateTechBadges(metadata.dependencies);
   const fileTree = generateFileTree(dir);
 
-  return `# 📘 ${name}
+  return `# ${name}
 
 ${badges.join(' ')}
 
----
+${description || '> Add a short description of this project.'}
 
-## 📝 Description
-
-${description}
-
----
-
-## 📂 Project Structure
-
-\`\`\`
-${fileTree}
-\`\`\`
-
----
-
-## 🚀 Getting Started
-
-Install the dependencies:
+${languages.length ? `## Built with\n\n${languages.map((language) => `- ${language}`).join('\n')}\n\n` : ''}## Installation
 
 \`\`\`bash
-npm install
+${getInstallCommand(metadata) || '# Add installation instructions for this project'}
 \`\`\`
 
-Run the project:
-
-\`\`\`bash
-npm start
-\`\`\`
-
----
-
-## 📦 Version
-
-\`${version}\`
-
----
-
-## 👤 Author
-
-**${author}**
-
-${email ? `📧 Email: ${email}` : ''}
-${github ? `🐙 GitHub: [${github}](https://github.com/${github})` : ''}
-
----
-
-## 🤝 Contributing
-
-Contributions, issues and feature requests are welcome!  
-Feel free to check the [issues page](../../issues).
-
----
-
-## 🧾 License
-
-This project is licensed under the **${license}** license.
-
----
-
-## 🙌 Acknowledgements
-
-Thanks to all contributors and open-source packages that make this possible.
+${suggestedCommands.length ? `## Usage\n\n\`\`\`bash\n${suggestedCommands.join('\n')}\n\`\`\`\n\n` : ''}${fileTree ? `## Project structure\n\n\`\`\`text\n${fileTree}\n\`\`\`\n\n` : ''}${version ? `## Version\n\n${version}\n\n` : ''}${author ? `## Author\n\n${author}\n\n` : ''}${license ? `## License\n\n${license}\n` : '> Add a license before distributing this project.\n'}
 `;
 }

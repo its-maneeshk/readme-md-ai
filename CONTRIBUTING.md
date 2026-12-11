@@ -6,7 +6,7 @@ Thank you for your interest in contributing to **readme-md-ai**! Your help is gr
 
 ## 🛠 Setting up the environment
 
-This project uses `npm`. Ensure you have Node.js (v16 or higher) and npm installed.
+This project uses `npm` and requires Node.js 20 or later.
 
 To set up the repository, run:
 
@@ -33,7 +33,7 @@ git checkout -b feature/my-feature
 ```
 
 3. Make your changes.
-4. Test your changes.
+4. Run `npm test` and `npm pack --dry-run`.
 5. Commit with a meaningful message:
 
 ```bash
@@ -91,18 +91,9 @@ npm unlink readme-md-ai
 
 ## ✅ Running Tests
 
-This project does not yet include unit tests. You are welcome to contribute tests!
+Run the built-in Node.js test suite with `npm test`. Please add focused regression tests for behavior changes.
 
 ---
-
-## 🧹 Linting and Formatting
-
-This project uses Prettier and ESLint.
-
-```bash
-npm run lint    # To lint the code
-npm run format  # To auto-fix formatting issues
-```
 
 ---
 
